@@ -1,0 +1,41 @@
+# action,id,side,type,tif,price,qty
+# CANCEL,id
+# AMEND,id,newPrice,newQty
+
+# build up some asks
+NEW,1,SELL,LIMIT,GTC,101.00,100
+NEW,2,SELL,LIMIT,GTC,101.00,50
+NEW,3,SELL,LIMIT,GTC,101.50,200
+NEW,4,SELL,LIMIT,GTC,102.00,300
+
+# and some bids
+NEW,5,BUY,LIMIT,GTC,100.50,100
+NEW,6,BUY,LIMIT,GTC,100.00,250
+NEW,7,BUY,LIMIT,GTC,99.50,400
+
+# aggressive buy: takes 1 then 2 at 101.00, then 30 of order 3 at 101.50
+NEW,8,BUY,LIMIT,GTC,101.50,180
+
+# IOC sell that only partly fills, the rest is cancelled
+NEW,9,SELL,LIMIT,IOC,100.50,150
+
+# FOK that can't be filled within its limit is killed, book untouched
+NEW,10,BUY,LIMIT,FOK,101.50,500
+
+# FOK that can be filled across two levels
+NEW,11,BUY,LIMIT,FOK,102.00,250
+
+# market sell eats into the bids
+NEW,12,SELL,MARKET,IOC,,300
+
+# shrink order 7 (keeps its place), then move order 4 (goes to the back)
+AMEND,7,99.50,200
+NEW,13,SELL,LIMIT,GTC,102.00,40
+AMEND,4,102.00,250
+
+# cancel and a cancel of something that is already gone
+CANCEL,13
+CANCEL,1
+
+# a bad line, reported and skipped
+NEW,14,BUY,LIMIT,GTC,abc,10
